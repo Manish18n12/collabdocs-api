@@ -1,0 +1,169 @@
+{
+  "info": {
+    "name": "CollabDocs API",
+    "description": "CollabDocs API requests for Postman. Set the collection variables as described in README.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      { "key": "username", "value": "{{email}}", "type": "string" },
+      { "key": "password", "value": "{{password}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Create user",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"first_name\": \"Harikrishnan\",\n  \"last_name\": \"G\",\n  \"email\": \"{{email}}\",\n  \"phone\": \"+919876543210\",\n  \"password\": \"{{password}}\"\n}" },
+            "url": "{{base_url}}/users/"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('User created', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) { pm.collectionVariables.set('user_id', pm.response.json().id); }"] } }]
+        },
+        {
+          "name": "Get user by ID",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/users/{{user_id}}/" }
+        }
+      ]
+    },
+    {
+      "name": "Workspaces",
+      "item": [
+        {
+          "name": "Create workspace (owner becomes admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Project Alpha\",\n  \"is_active\": true\n}" },
+            "url": "{{base_url}}/workspaces/"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Workspace created', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) { pm.collectionVariables.set('workspace_id', pm.response.json().id); }"] } }]
+        },
+        {
+          "name": "Get workspace by ID",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/workspaces/{{workspace_id}}/" }
+        },
+        {
+          "name": "Add workspace member",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"user_id\": \"{{member_user_id}}\",\n  \"role\": \"editor\"\n}" },
+            "url": "{{base_url}}/workspaces/{{workspace_id}}/members/"
+          }
+        },
+        {
+          "name": "List workspace members",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/workspaces/{{workspace_id}}/members/" }
+        },
+        {
+          "name": "Workspace summary",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/workspaces/{{workspace_id}}/summary/" }
+        }
+      ]
+    },
+    {
+      "name": "Documents",
+      "item": [
+        {
+          "name": "Create document",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Project roadmap\",\n  \"content\": \"Initial draft\",\n  \"workspace\": \"{{workspace_id}}\",\n  \"status\": \"draft\"\n}" },
+            "url": "{{base_url}}/documents/"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Document created', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) { pm.collectionVariables.set('document_id', pm.response.json().id); }"] } }]
+        },
+        {
+          "name": "Update document (creates a new version)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Project roadmap\",\n  \"content\": \"Updated draft with milestones\",\n  \"workspace\": \"{{workspace_id}}\",\n  \"status\": \"published\"\n}" },
+            "url": "{{base_url}}/documents/{{document_id}}/"
+          }
+        },
+        {
+          "name": "List and filter documents",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/documents/?workspace={{workspace_id}}&status=draft,published&tag=python&search=roadmap&q=milestone" }
+        },
+        {
+          "name": "List document versions",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/documents/{{document_id}}/versions/" }
+        },
+        {
+          "name": "Document statistics",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/documents/{{document_id}}/stats/" }
+        },
+        {
+          "name": "Add tags to document",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"tag_ids\": [\"{{tag_id}}\"]\n}" },
+            "url": "{{base_url}}/documents/{{document_id}}/tags/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comments",
+      "item": [
+        {
+          "name": "Create comment or reply",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"document\": \"{{document_id}}\",\n  \"content\": \"Please review the milestones.\",\n  \"parent\": null\n}" },
+            "url": "{{base_url}}/comments/"
+          }
+        },
+        {
+          "name": "List document comments",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/comments/?document={{document_id}}" }
+        }
+      ]
+    },
+    {
+      "name": "Tags",
+      "item": [
+        {
+          "name": "Create tag",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"python\"\n}" },
+            "url": "{{base_url}}/tags/"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Tag created or already exists', function () { pm.expect([201, 409]).to.include(pm.response.code); });", "if (pm.response.code === 201) { pm.collectionVariables.set('tag_id', pm.response.json().id); }"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Audit Logs",
+      "item": [
+        {
+          "name": "Filter audit logs by actor and date range",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/audit-logs/?actor={{user_id}}&from=2026-01-01T00:00:00Z&to=2027-01-01T00:00:00Z" }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api" },
+    { "key": "email", "value": "owner@example.test" },
+    { "key": "password", "value": "CollabDocs-Dev-Password-2026!" },
+    { "key": "user_id", "value": "replace-after-user-create" },
+    { "key": "member_user_id", "value": "replace-with-another-user-uuid" },
+    { "key": "workspace_id", "value": "replace-after-workspace-create" },
+    { "key": "document_id", "value": "replace-after-document-create" },
+    { "key": "tag_id", "value": "replace-after-tag-create" }
+  ]
+}
