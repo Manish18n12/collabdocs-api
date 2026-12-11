@@ -6,6 +6,7 @@ from .models import AuditLog, Comment, Document, DocumentVersion, Tag, User, Wor
 
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
+    readonly_fields = ("created_at",)
     ordering = ("email",)
     list_display = ("email", "first_name", "last_name", "phone", "is_staff", "is_active")
     search_fields = ("email", "first_name", "last_name", "phone")
@@ -13,7 +14,7 @@ class UserAdmin(BaseUserAdmin):
         (None, {"fields": ("email", "password")}),
         ("Personal info", {"fields": ("first_name", "last_name", "phone")}),
         ("Permissions", {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")}),
-        ("Important dates", {"fields": ("last_login", "date_joined")}),
+        ("Important dates", {"fields": ("last_login", "created_at")}),
     )
     add_fieldsets = (
         (None, {"classes": ("wide",), "fields": ("email", "phone", "first_name", "last_name", "password1", "password2")}),

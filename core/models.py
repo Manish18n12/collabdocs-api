@@ -52,7 +52,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     phone = models.CharField(max_length=15, unique=True)
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
-    date_joined = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True)
 
     objects = UserManager()
 
@@ -261,7 +261,7 @@ class AuditLog(UUIDModel):
         blank=True,
         related_name="audit_events",
     )
-    action = models.CharField(max_length=32, choices=Action.choices)
+    action = models.CharField(max_length=50, choices=Action.choices)
     model_name = models.CharField(max_length=100)
     object_id = models.CharField(max_length=100)
     timestamp = models.DateTimeField(auto_now_add=True)

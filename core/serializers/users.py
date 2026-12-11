@@ -19,9 +19,9 @@ class UserSerializer(serializers.ModelSerializer):
             "email",
             "phone",
             "password",
-            "date_joined",
+            "created_at",
         )
-        read_only_fields = ("id", "date_joined")
+        read_only_fields = ("id", "created_at")
 
     def get_full_name(self, obj):
         return obj.get_full_name()
